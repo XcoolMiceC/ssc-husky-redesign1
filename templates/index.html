@@ -1,0 +1,456 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block body_class %}js{% endblock %}
+{% block css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/home-cards.css', v=21) }}">{% endblock %}
+
+{% block content %}
+<!-- ============ 3D-ПРОЛЁТ КАРТОЧЕК + SPOTLIGHT GRID (21st #43938) ============ -->
+<section class="deck spotlight-grid" id="deck" data-spotlight-grid aria-label="Пролёт карточек — обзор разделов сайта">
+  <div class="spotlight-grid__grid" aria-hidden="true"></div>
+  <div class="deck__beams" aria-hidden="true"></div>
+
+  <div class="deck__bar">
+    <span class="deck__eyebrow">
+      <span class="deck__eyebrow-dot" aria-hidden="true"></span>
+      ССК «Хаски» · ЮУТУ · Сезон 2026
+    </span>
+    <span class="deck__hint">Нажмите на любую карточку, чтобы открыть раздел</span>
+  </div>
+
+  <div class="deck__stage" id="deckStage">
+
+    <!-- 01 · О клубе (hero) -->
+    <article class="fcard" style="--i:0">
+      <a class="fcard__panel" href="{{ url_for('pages.about') }}">
+        <span class="fcard__num" aria-hidden="true">01</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('paw', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Главная · ССК «Хаски»</p>
+          <span class="badge badge--uni">с 2012 года</span>
+        </header>
+        <h1 class="fcard__title">Не жди момента. <span class="grad-text">Действуй!</span></h1>
+        <p class="fcard__lead">«Хаски» — спортивный клуб Южно-Уральского технологического университета. Один клуб — вся спартакиада вуза и сборные Южного Урала.</p>
+        <div class="fcard__body">
+          <ul class="fcard__facts">
+            <li class="fcard__fact"><b>2012</b> <span>год основания клуба</span></li>
+            <li class="fcard__fact"><b>{{ stats | selectattr('key','equalto','disciplines') | map(attribute='value') | first | default(5, true) }}</b> <span>спортивных дисциплин</span></li>
+            <li class="fcard__fact"><b>Челябинск</b> <span>Комсомольский пр., 113а</span></li>
+          </ul>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn btn--primary fcard__cta" aria-hidden="true">Открыть раздел «О клубе» <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">миссия · история · руководство</span>
+        </footer>
+      </a>
+    </article>
+
+    <!-- 02 · Дисциплины -->
+    <article class="fcard" style="--i:1">
+      <a class="fcard__panel" href="{{ url_for('pages.sport') }}">
+        <span class="fcard__num" aria-hidden="true">02</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('basketball', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Раздел · Спорт</p>
+          <span class="badge">набор открыт</span>
+        </header>
+        <h2 class="fcard__title">Спортивные направления клуба</h2>
+        <p class="fcard__lead">Выберите секцию и запишитесь на бесплатное пробное занятие.</p>
+        <div class="fcard__body">
+          <div class="fcard__chips">
+            {% for d in disciplines %}<span class="chip">{{ icon(d.icon, 'svg-icon svg-inline') }} {{ d.name }}</span>{% endfor %}
+          </div>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn btn--primary fcard__cta" aria-hidden="true">Все направления <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">расписание и запись — внутри</span>
+        </footer>
+      </a>
+    </article>
+
+    <!-- 03 · Календарь -->
+    <article class="fcard" style="--i:2">
+      <a class="fcard__panel" href="{{ url_for('pages.schedule') }}">
+        <span class="fcard__num" aria-hidden="true">03</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('calendar', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Раздел · Календарь</p>
+          <span class="badge badge--live">живое расписание</span>
+        </header>
+        <h2 class="fcard__title">Тренировки и события сезона</h2>
+        <p class="fcard__lead">Еженедельная сетка секций, Спартакиада вуза и Универсиада. Расписание обновляется организаторами клуба.</p>
+        <div class="fcard__body">
+          <ul class="fcard__facts">
+            {% for e in events %}
+            <li class="fcard__fact"><b>{{ e.event_date or '—' }}</b> <span>{{ e.title }}{% if e.result %} — {{ e.result }}{% endif %}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn btn--primary fcard__cta" aria-hidden="true">Весь календарь <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">расписание секций и фильтры</span>
+        </footer>
+      </a>
+    </article>
+
+    <!-- 04 · Результаты -->
+    <article class="fcard" style="--i:3">
+      <a class="fcard__panel" href="{{ url_for('pages.results') }}">
+        <span class="fcard__num" aria-hidden="true">04</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('trophy', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Раздел · Результаты</p>
+          {% if medals and medals[0].updated_at %}
+          <span class="badge badge--win">обновлено {{ medals[0].updated_at }}</span>
+          {% endif %}
+        </header>
+        <h2 class="fcard__title">Результаты и медали</h2>
+        <p class="fcard__lead">Итоги турниров и спартакиады по официальным протоколам клуба.</p>
+        <div class="fcard__body">
+          <ul class="fcard__facts">
+            {% for m in medals %}
+            <li class="fcard__fact"><b>{{ m.place }} место</b> <span>{{ m.group_name }} — {{ m.competition.split(',')[-1] | trim }}</span></li>
+            {% endfor %}
+            <li class="fcard__fact"><b>{{ stats | selectattr('key','equalto','photos') | map(attribute='value') | first | default(430, true) }}+</b> <span>фото в архиве клуба</span></li>
+          </ul>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn btn--primary fcard__cta" aria-hidden="true">Таблицы и медали <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">Хаски в цифрах — внутри</span>
+        </footer>
+      </a>
+    </article>
+
+    <!-- 05 · Записаться (акцентная карточка) -->
+    <article class="fcard" style="--i:4">
+      <a class="fcard__panel fcard__panel--accent" href="{{ url_for('forms.join') }}">
+        <span class="fcard__num" aria-hidden="true">05</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('form', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Раздел · Запись</p>
+          <span class="badge">бесплатное пробное</span>
+        </header>
+        <h2 class="fcard__title">Записаться на пробное занятие</h2>
+        <p class="fcard__lead">Опыт не нужен — приходи, научим. Форма и настроение по желанию.</p>
+        <div class="fcard__body">
+          <div class="fcard__steps">
+            <span><b aria-hidden="true">1</b> Оставь заявку — 1 минута</span>
+            <span><b aria-hidden="true">2</b> Подтверждение за 1–2 дня</span>
+            <span><b aria-hidden="true">3</b> Приходи на пробу</span>
+          </div>
+          <div class="fcard__chips">
+            {% for d in disciplines %}<span class="chip">{{ d.name }}</span>{% endfor %}
+            <span class="chip">Другое</span>
+          </div>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn fcard__open fcard__cta" aria-hidden="true">Открыть форму записи <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">ответим в течение 1–2 рабочих дней</span>
+        </footer>
+      </a>
+    </article>
+
+    <!-- 06 · Новости и медиа -->
+    <article class="fcard" style="--i:5">
+      <a class="fcard__panel" href="{{ url_for('pages.news') }}">
+        <span class="fcard__num" aria-hidden="true">06</span>
+        <span class="fcard__mark" aria-hidden="true">{{ icon('camera', 'svg-icon svg-watermark') }}</span>
+        <header class="fcard__head">
+          <p class="overline">Раздел · Новости и медиа</p>
+          <span class="badge badge--live">свежее в ВК</span>
+        </header>
+        <h2 class="fcard__title">Новости, фото и трансляции</h2>
+        <p class="fcard__lead">Лента клуба, 430+ фото в архиве и матчи в прямом эфире VK.</p>
+        <div class="fcard__body">
+          <ul class="fcard__facts">
+            {% for n in news_list %}
+            <li class="fcard__fact"><b>{{ (n.date or '')[:5] }}</b> <span>{{ n.title }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
+        <footer class="fcard__foot">
+          <span class="btn btn--primary fcard__cta" aria-hidden="true">Лента и трансляции <span class="arrow">→</span></span>
+          <span class="fcard__foot-hint">vk.ru/ssc_husky_official</span>
+        </footer>
+      </a>
+    </article>
+  </div>
+
+  <!-- Управление пролётом (стеклянный док) -->
+  <div class="deck__ui">
+    <div class="deck__dock">
+      <button id="flightPause" class="icon-btn" type="button" aria-pressed="false" title="Остановить полёт">
+        <span id="flightGlyph" aria-hidden="true">{{ icon('pause') }}</span>
+        <span class="visually-hidden" id="flightLabel">Остановить полёт карточек</span>
+      </button>
+      <span class="deck__status">3D-пролёт · 6 карточек</span>
+      <a class="btn btn--secondary" href="#sections">Обзор клуба <span class="arrow" aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ БЕГУЩАЯ СТРОКА ДИСЦИПЛИН (Magic UI Marquee) ============ -->
+{% if disciplines %}
+<div class="marquee-band" aria-label="Спортивные дисциплины клуба">
+  <div class="marquee-track">
+    <div class="marquee-group">
+      {% for d in disciplines %}
+      <a class="marquee-pill" href="{{ url_for('pages.sport') }}">
+        {{ icon(d.icon) }}
+        <span>{{ d.name }}</span>
+      </a>
+      {% endfor %}
+      <a class="marquee-pill" href="{{ url_for('pages.schedule') }}">
+        {{ icon('calendar') }}
+        <span>Спартакиада ЮУТУ</span>
+      </a>
+      <a class="marquee-pill" href="{{ url_for('pages.results') }}">
+        {{ icon('trophy') }}
+        <span>УниверЛига Регионов</span>
+      </a>
+    </div>
+    <div class="marquee-group" aria-hidden="true">
+      {% for d in disciplines %}
+      <a class="marquee-pill" href="{{ url_for('pages.sport') }}" tabindex="-1">
+        {{ icon(d.icon) }}
+        <span>{{ d.name }}</span>
+      </a>
+      {% endfor %}
+      <a class="marquee-pill" href="{{ url_for('pages.schedule') }}" tabindex="-1">
+        {{ icon('calendar') }}
+        <span>Спартакиада ЮУТУ</span>
+      </a>
+      <a class="marquee-pill" href="{{ url_for('pages.results') }}" tabindex="-1">
+        {{ icon('trophy') }}
+        <span>УниверЛига Регионов</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ============ ХАСКИ В ЦИФРАХ (21st beehiiv Statistics + anime.js) ============ -->
+{% if stats %}
+<section class="section reveal" aria-labelledby="home-stats-title">
+  <div class="container">
+    <div class="section__head section__head--split">
+      <div>
+        <p class="overline">Клуб в цифрах</p>
+        <h2 id="home-stats-title">Энергия студенческого <span class="grad-text">спорта Южного Урала</span></h2>
+      </div>
+      <a class="btn btn--secondary" href="{{ url_for('pages.results') }}">Все достижения <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+    <ul class="stats">
+      {% for s in stats %}
+      <li>
+        <div class="stat__num"><span data-counter="{{ s.value }}" data-suffix="{{ s.suffix }}">{{ s.value }}{{ s.suffix }}</span></div>
+        <div class="stat__label">{{ s.label }}</div>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+<!-- ============ BENTO GRID РАЗДЕЛОВ (21st Bento Grid #4517) ============ -->
+<section class="section reveal" id="sections" aria-labelledby="all-title" style="padding-top: 0">
+  <div class="container">
+    <div class="section__head">
+      <p class="overline">Экосистема клуба</p>
+      <h2 id="all-title">Все разделы <span class="grad-text">ССК «Хаски»</span></h2>
+      <p class="section__lead">Тот же состав разделов — в интерактивной Bento-сетке с живым расписанием, медалями и быстрым переходом к записи.</p>
+    </div>
+
+    <div class="bento-grid">
+      <!-- 1. Спорт (span 4) -->
+      <a class="bento-card bento-span-4" href="{{ url_for('pages.sport') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('basketball') }}</span>
+          <span class="badge">{{ disciplines | length }} секций</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Спортивные направления</h3>
+          <p class="bento-card__desc">Игровые сборные и открытые тренировки для студентов ЮУТУ с любым уровнем подготовки.</p>
+        </div>
+        <div class="bento-card__body">
+          <div class="chips">
+            {% for d in disciplines %}
+            <span class="chip">{{ icon(d.icon, 'svg-icon svg-inline') }} {{ d.name }}</span>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="bento-card__foot">
+          <span>Выбрать секцию</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 2. Запись (span 2, accent) -->
+      <a class="bento-card bento-card--accent bento-span-2" href="{{ url_for('forms.join') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('form') }}</span>
+          <span class="bento-card__kicker">1 минута</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Пробная тренировка</h3>
+          <p class="bento-card__desc">Бесплатный старт для новичков: 4 поля в заявке и подтверждение за 1–2 рабочих дня.</p>
+        </div>
+        <div class="bento-card__foot">
+          <span>Открыть форму записи</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 3. Календарь (span 3) -->
+      <a class="bento-card bento-span-3" href="{{ url_for('pages.schedule') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('calendar') }}</span>
+          <span class="badge badge--live">актуально</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Календарь и расписание</h3>
+          <p class="bento-card__desc">Еженедельная сетка тренировок с картами площадок и ключевыми турнирами сезона.</p>
+        </div>
+        {% if events %}
+        <div class="bento-card__body">
+          <div class="bento-mini-list">
+            {% for e in events[:3] %}
+            <div class="bento-mini-row">
+              <b>{{ e.event_date or 'Скоро' }}</b>
+              <span>{{ e.title }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="bento-card__foot">
+          <span>Смотреть сетку тренировок</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 4. Результаты (span 3) -->
+      <a class="bento-card bento-span-3" href="{{ url_for('pages.results') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('trophy') }}</span>
+          <span class="badge badge--win">протоколы</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Результаты и медали</h3>
+          <p class="bento-card__desc">Призовые места сборных на областной Универсиаде и внутренней спартакиаде вуза.</p>
+        </div>
+        {% if medals %}
+        <div class="bento-card__body">
+          <div class="bento-mini-list">
+            {% for m in medals[:3] %}
+            <div class="bento-mini-row">
+              <b>{{ m.place }} место · {{ m.group_name }}</b>
+              <span>{{ m.competition.split(',')[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+        <div class="bento-card__foot">
+          <span>Все таблицы и награды</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 5. О клубе (span 2) -->
+      <a class="bento-card bento-span-2" href="{{ url_for('pages.about') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('paw') }}</span>
+          <span class="bento-card__kicker">с 2012 года</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">О клубе</h3>
+          <p class="bento-card__desc">Миссия, история развития в ЮУТУ, руководство и ценности команды «Хаски».</p>
+        </div>
+        <div class="bento-card__foot">
+          <span>Познакомиться</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 6. Альбом с веером фото (span 2, порт 21st Bento Grid #4517) -->
+      <a class="bento-card bento-span-2" href="{{ url_for('pages.album') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('camera') }}</span>
+          <span class="bento-card__kicker">430+ кадров</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Фотоальбом</h3>
+          <p class="bento-card__desc">Эмоции турниров, награждений и тренировок клуба.</p>
+        </div>
+        <div class="bento-photo-fan" aria-hidden="true">
+          <img src="{{ url_for('static', filename='assets/album/foot_457239646.jpg') }}" alt="" width="240" height="160" loading="lazy" decoding="async">
+          <img src="{{ url_for('static', filename='assets/album/fidget_457239231.jpg') }}" alt="" width="240" height="180" loading="lazy" decoding="async">
+          <img src="{{ url_for('static', filename='assets/album/vol_457239442.jpg') }}" alt="" width="240" height="160" loading="lazy" decoding="async">
+        </div>
+        <div class="bento-card__foot">
+          <span>Открыть галерею</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+
+      <!-- 7. Партнёры (span 2) -->
+      <a class="bento-card bento-span-2 bento-md-full" href="{{ url_for('pages.partners') }}">
+        <div class="bento-card__top">
+          <span class="bento-card__icon" aria-hidden="true">{{ icon('handshake') }}</span>
+          <span class="bento-card__kicker">Среда</span>
+        </div>
+        <div>
+          <h3 class="bento-card__title">Партнёры</h3>
+          <p class="bento-card__desc">ЮУТУ, АССК России, УРК и спортивные организации, с которыми мы делаем турниры.</p>
+        </div>
+        <div class="bento-card__foot">
+          <span>Все партнёры</span>
+          <span class="arrow" aria-hidden="true">→</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПОСЛЕДНИЕ НОВОСТИ ============ -->
+{% if news_list %}
+<section class="section reveal" aria-labelledby="home-news-title" style="padding-top: 0">
+  <div class="container">
+    <div class="section__head section__head--split">
+      <div>
+        <p class="overline">Медиа и эфиры</p>
+        <h2 id="home-news-title">Последние <span class="grad-text">новости клуба</span></h2>
+      </div>
+      <a class="btn btn--secondary" href="{{ url_for('pages.news') }}">Вся лента <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="cards news">
+      {% for n in news_list %}
+      {% set post_href = n.vk_url or url_for('pages.news') %}
+      {% set raw_img = n.image or 'Баннер_обложка_ВК.jpg' %}
+      {% if raw_img.startswith('http://') or raw_img.startswith('https://') %}
+        {% set img_src = raw_img %}
+      {% elif '/' in raw_img or raw_img == 'Баннер_обложка_ВК.jpg' %}
+        {% set img_src = url_for('static', filename='assets/' ~ raw_img) %}
+      {% else %}
+        {% set img_src = url_for('pages.uploaded_image', collection='news', filename=raw_img) %}
+      {% endif %}
+      <article class="card news-card">
+        <a class="news-card__media" href="{{ post_href }}"{% if n.vk_url %} target="_blank" rel="noopener"{% endif %} tabindex="-1" aria-hidden="true">
+          <img class="news-card__img" src="{{ img_src }}" width="840" height="525" loading="lazy" decoding="async" alt="Фото к новости: {{ n.title }}">
+        </a>
+        <div class="news-card__body">
+          <p class="news-card__date">{{ n.date }} · {{ n.category }}</p>
+          <h3 class="card__title">
+            <a class="news-card__title-link" href="{{ post_href }}"{% if n.vk_url %} target="_blank" rel="noopener"{% endif %}>{{ n.title }}</a>
+          </h3>
+          <p class="news-card__text">{{ n.body }}</p>
+          <a class="btn btn--ghost news-card__cta" href="{{ post_href }}"{% if n.vk_url %} target="_blank" rel="noopener"{% endif %}>Читать подробнее <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

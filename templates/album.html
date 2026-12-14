@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}Альбом — {{ config.TITLE_SUFFIX }}{% endblock %}
+{% block description %}Лучшие фотографии ССК «Хаски»: спартакиада, волейбол, мини-футбол, настольный теннис, фиджитал-турнир, дартс и кросс. Полный архив (435+) — во ВКонтакте{% endblock %}
+
+{% block content %}
+<!-- ============ Шапка и кадр месяца ============ -->
+<section class="section page-hero reveal" aria-labelledby="album-title">
+  <div class="container">
+    <div class="section__head section__head--split">
+      <div>
+        <div class="page-hero__meta">
+          <p class="overline" style="margin:0">Раздел · Альбом</p>
+          <span class="badge">{{ total }} кадров</span>
+        </div>
+        <h1 id="album-title"><span class="grad-text">{{ total }}</span> лучших кадров клуба</h1>
+        <p class="section__lead" style="margin-bottom:0">Нажмите на любую фотографию, чтобы открыть просмотр во весь экран с листанием стрелками или свайпом.</p>
+      </div>
+      <a class="btn btn--secondary" href="https://vk.ru/albums-227779289" target="_blank" rel="noopener">Архив 435+ в ВК <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    {% if featured %}
+    <figure class="album-hero">
+      <img src="{{ featured.image_url }}"
+           width="{{ featured.width or 1200 }}" height="{{ featured.height or 800 }}"
+           alt="{{ featured.alt }}" loading="eager" fetchpriority="high" decoding="async">
+      <figcaption>
+        <span class="badge">{{ featured.cat_name }}</span>
+        <p class="album-hero__title">{{ featured.title }}</p>
+        <p class="album-quote">«Хаски — это не просто команда, а настоящая семья!»</p>
+      </figcaption>
+    </figure>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ============ Сетка + фильтры ============ -->
+<section class="section reveal" aria-labelledby="album-grid-title" style="padding-top: 0">
+  <div class="container">
+    <h2 id="album-grid-title" class="visually-hidden">Галерея фотографий клуба</h2>
+
+    <div class="chips" data-filter-group data-filter-target="#albumGrid" role="group" aria-label="Фильтр фотографий по направлению" style="margin-bottom: var(--sp-24)">
+      <button class="chip chip--active" type="button" data-filter="all">Все кадры <span class="chip__count">{{ photos | length }}</span></button>
+      {% for cat_id, cat_name in cats %}
+      <button class="chip" type="button" data-filter="{{ cat_id }}">{{ cat_name }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="album-grid" id="albumGrid" data-lightbox>
+      {% for p in photos %}
+      <figure class="photo-card" data-status="{{ p.cat }}" data-title="{{ p.title }}" data-cat="{{ p.cat_name }}">
+        <button class="photo-card__zoom" type="button" aria-label="Открыть фото: {{ p.title }}">
+          <img src="{{ p.image_url }}" loading="lazy" decoding="async"
+               alt="{{ p.alt }}" width="{{ p.width or 1200 }}" height="{{ p.height or 800 }}">
+          <span class="photo-card__plus" aria-hidden="true">{{ icon('plus') }}</span>
+        </button>
+        <figcaption class="photo-card__cap">
+          <span class="badge badge--live">{{ p.cat_name }}</span>
+          <b>{{ p.title }}</b>
+        </figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+
+    <p style="margin-top: var(--sp-32); display: flex; flex-wrap: wrap; gap: var(--sp-12)">
+      <a class="btn btn--primary" href="https://vk.ru/albums-227779289" target="_blank" rel="noopener">Полный архив во ВКонтакте <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn btn--ghost" href="https://vk.ru/ssc_husky_official" target="_blank" rel="noopener">Новости о новых альбомах <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</section>
+
+<!-- ============ Лайтбокс ============ -->
+<div class="lightbox" id="lightbox" hidden aria-hidden="true">
+  <div class="lightbox__backdrop" data-lb-close></div>
+  <figure class="lightbox__body" role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <img class="lightbox__img" id="lbImg" src="" alt="" decoding="async">
+    <figcaption class="lightbox__cap">
+      <span class="badge" id="lbCat"></span>
+      <b id="lbTitle"></b>
+      <span class="lightbox__num" id="lbNum"></span>
+    </figcaption>
+  </figure>
+  <button class="lightbox__btn lightbox__btn--close" type="button" id="lbClose" aria-label="Закрыть просмотр (Esc)">{{ icon('close') }}</button>
+  <button class="lightbox__btn lightbox__btn--prev" type="button" id="lbPrev" aria-label="Предыдущее фото (←)">{{ icon('chevron-left') }}</button>
+  <button class="lightbox__btn lightbox__btn--next" type="button" id="lbNext" aria-label="Следующее фото (→)">{{ icon('chevron-right') }}</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/album.js', v=20) }}" defer></script>
+{% endblock %}

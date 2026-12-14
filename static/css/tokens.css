@@ -1,0 +1,181 @@
+/* ============================================================
+   ССК «ХАСКИ» — ДИЗАЙН-ТОКЕНЫ (Redesign 2026)
+   Тёмная тема по умолчанию: ночной лёд (#060911) +
+   бирюзовая энергия (#23C2DE) + фиолет УниверЛиги (#7B61FF).
+   Светлая тема (.theme-light на <html>): арктический лёд.
+   ============================================================ */
+
+@property --beam-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+:root {
+  /* ---- Поверхности (тёмная тема — «ночной лёд») ---- */
+  --bg-0: #060911;
+  --bg-1: #0D1320;
+  --bg-2: #141C2E;
+  --surface-glass: rgba(13, 19, 32, 0.72);
+  --surface-glass-strong: rgba(13, 19, 32, 0.88);
+  --surface-elevated: rgba(20, 28, 46, 0.82);
+
+  /* ---- Фирменные акценты ---- */
+  --primary: #23C2DE;
+  --primary-hover: #53DBF2;
+  --primary-deep: #0E7796;
+  --secondary: #7B61FF;
+  --secondary-soft: #A794FF;
+  --secondary-deep: #4E34CC;
+
+  /* ---- Баннерная / арктическая линейка ---- */
+  --azure-1: #08A2E2;
+  --azure-2: #44C1EF;
+  --azure-soft: #9EDAED;
+  --ice: #E2F5FE;
+  --azure-deep: #057FAD;
+
+  /* ---- Текст (тёмная тема, WCAG AA+) ---- */
+  --text-1: #F4F7FC;
+  --text-2: #A6B4C8;
+  --text-3: #6D7C93;
+
+  /* ---- Семантика и пьедестал ---- */
+  --success: #34D399;
+  --warning: #FBBF24;
+  --error: #F87171;
+  --gold: #F5C451;
+  --silver: #C8D4E6;
+  --bronze: #E0925D;
+
+  /* ---- Градиенты и свечения ---- */
+  --grad-bolt: linear-gradient(135deg, #23C2DE 0%, #7B61FF 100%);
+  --grad-banner: linear-gradient(135deg, #08A2E2 0%, #23C2DE 50%, #7B61FF 100%);
+  --grad-text: linear-gradient(100deg, #53DBF2 0%, #23C2DE 42%, #A794FF 100%);
+  --grad-border: linear-gradient(135deg, rgba(35, 194, 222, 0.42), rgba(123, 97, 255, 0.34), rgba(244, 247, 252, 0.08));
+  --glow-hero:
+    radial-gradient(ellipse 68% 46% at 50% -10%, rgba(35, 194, 222, 0.16), transparent 65%),
+    radial-gradient(ellipse 52% 40% at 88% 8%, rgba(123, 97, 255, 0.14), transparent 62%);
+
+  /* ---- Сетка и линии ---- */
+  --hairline: rgba(226, 240, 255, 0.09);
+  --hairline-strong: rgba(226, 240, 255, 0.16);
+  --dot-color: rgba(166, 180, 200, 0.18);
+  --spotlight-color: rgba(35, 194, 222, 0.16);
+
+  /* ---- Типографика ---- */
+  --font-display: 'Unbounded', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fs-h1: clamp(30px, 5vw, 56px);
+  --fs-h2: clamp(24px, 3.4vw, 40px);
+  --fs-h3: clamp(18px, 2vw, 23px);
+  --fs-lead: clamp(16px, 1.45vw, 19px);
+  --fs-body: 16px;
+  --fs-small: 13px;
+  --fs-overline: 12px;
+  --fs-stat: clamp(36px, 5.2vw, 62px);
+  --lh-tight: 1.1;
+  --lh-heading: 1.18;
+  --lh-body: 1.62;
+
+  /* ---- Отступы (кратно 4) ---- */
+  --sp-4: 4px;  --sp-8: 8px;  --sp-12: 12px; --sp-16: 16px; --sp-20: 20px;
+  --sp-24: 24px; --sp-32: 32px; --sp-40: 40px; --sp-48: 48px; --sp-64: 64px;
+  --sp-80: 80px; --sp-96: 96px; --sp-112: 112px;
+
+  /* ---- Контейнер и радиусы ---- */
+  --container: 1260px;
+  --gutter: clamp(16px, 4vw, 28px);
+  --radius-sm: 10px;
+  --radius-btn: 14px;
+  --radius-card: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* ---- Тени и свечения ---- */
+  --shadow-1: 0 14px 40px rgba(2, 6, 16, 0.52);
+  --shadow-card: 0 18px 48px -16px rgba(2, 6, 16, 0.65);
+  --glow-primary: 0 0 36px rgba(35, 194, 222, 0.36);
+  --glow-secondary: 0 0 36px rgba(123, 97, 255, 0.28);
+
+  /* ---- Взаимодействие ---- */
+  --tap: 44px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 220ms;
+  --dur-slow: 420ms;
+  color-scheme: dark;
+}
+
+/* ==================== СВЕТЛАЯ ТЕМА ==================== */
+.theme-light {
+  --bg-0: #F4F8FD;
+  --bg-1: #FFFFFF;
+  --bg-2: #EAF1FA;
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-glass-strong: rgba(255, 255, 255, 0.92);
+  --surface-elevated: rgba(240, 246, 253, 0.9);
+
+  --primary: #0B7A9B;
+  --primary-hover: #085E79;
+  --secondary: #5B3DF5;
+  --secondary-soft: #4F32DA;
+
+  --text-1: #0D1626;
+  --text-2: #46566D;
+  --text-3: #76869E;
+
+  --success: #0F9D6D;
+  --warning: #C47F09;
+  --error: #DC2626;
+
+  --grad-text: linear-gradient(100deg, #087EA4 0%, #08A2E2 46%, #5B3DF5 100%);
+  --grad-border: linear-gradient(135deg, rgba(11, 122, 155, 0.28), rgba(91, 61, 245, 0.22), rgba(13, 22, 38, 0.06));
+  --glow-hero:
+    radial-gradient(ellipse 68% 46% at 50% -10%, rgba(8, 162, 226, 0.16), transparent 65%),
+    radial-gradient(ellipse 52% 40% at 88% 8%, rgba(91, 61, 245, 0.11), transparent 62%);
+
+  --hairline: rgba(13, 22, 38, 0.09);
+  --hairline-strong: rgba(13, 22, 38, 0.16);
+  --dot-color: rgba(13, 22, 38, 0.12);
+  --spotlight-color: rgba(8, 162, 226, 0.12);
+
+  --shadow-1: 0 12px 32px rgba(13, 28, 52, 0.10);
+  --shadow-card: 0 16px 38px -14px rgba(13, 28, 52, 0.12);
+  --glow-primary: 0 8px 28px rgba(11, 122, 155, 0.28);
+  color-scheme: light;
+}
+
+.theme-light.banner {
+  --bg-1: #E8F6FE;
+  --bg-2: #D8EEFC;
+}
+
+/* ==================== УТИЛИТЫ ==================== */
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.grad-text {
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

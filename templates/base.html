@@ -1,0 +1,183 @@
+{% from "_icons.html" import icon, svg_sprite %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#060911">
+  <script>
+    /* Восстановление оформления до первой отрисовки. */
+    const root = document.documentElement;
+    root.classList.add('js');
+    try {
+      if (localStorage.getItem('husky-theme') === 'light') {
+        root.classList.add('theme-light');
+      }
+      if (localStorage.getItem('husky-reading-mode') === '1') {
+        root.dataset.readingMode = 'on';
+      }
+      const size = localStorage.getItem('husky-reading-size');
+      if (['100', '150', '200'].includes(size)) root.dataset.readingSize = size;
+      if (localStorage.getItem('husky-reading-contrast') === 'dark') {
+        root.dataset.readingContrast = 'dark';
+      }
+    } catch (e) {}
+  </script>
+  <title>{% block title %}ССК «Хаски» — студенческий спорт Южного Урала{% endblock %}</title>
+  <meta name="description" content="{% block description %}Студенческий спортивный клуб ЮУТУ «Хаски»: спартакиада вуза, сборные, расписание тренировок и запись на пробное занятие. Челябинск{% endblock %}">
+  <link rel="icon" href="{{ url_for('static', filename='assets/favicon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Unbounded:wght@600;700;800&display=swap"></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v=21) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v=21) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pages.css', v=21) }}">
+  {% block css %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/accessibility.css', v=21) }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  {{ svg_sprite() }}
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- ============ ПЛАВАЮЩАЯ СТЕКЛЯННАЯ ШАПКА ============ -->
+  <header class="header">
+    <div class="header__shell">
+      <div class="header__inner">
+        <a class="logo" href="{{ url_for('pages.index') }}"{% if request.path == url_for('pages.index') %} aria-current="page"{% endif %}>
+          <img class="logo__badge" src="{{ url_for('static', filename='assets/Логотип_Хаски_ВК.jpg') }}" alt="" width="40" height="40" decoding="async">
+          <span class="logo__text">
+            <span class="logo__name">ССК «ХАСКИ»</span>
+            <span class="logo__sub">студенческий спорт ЮУТУ</span>
+          </span>
+        </a>
+
+        <nav class="nav" id="primaryNav" aria-label="Основная навигация">
+          <a href="{{ url_for('pages.sport') }}"{% if request.path == url_for('pages.sport') %} aria-current="page"{% endif %}>Спорт</a>
+          <a href="{{ url_for('pages.schedule') }}"{% if request.path == url_for('pages.schedule') %} aria-current="page"{% endif %}>Календарь</a>
+          <a href="{{ url_for('pages.results') }}"{% if request.path == url_for('pages.results') %} aria-current="page"{% endif %}>Результаты</a>
+          <a href="{{ url_for('pages.album') }}"{% if request.path == url_for('pages.album') %} aria-current="page"{% endif %}>Альбом</a>
+          <a href="{{ url_for('pages.about') }}"{% if request.path == url_for('pages.about') %} aria-current="page"{% endif %}>О клубе</a>
+          <a href="{{ url_for('pages.partners') }}"{% if request.path == url_for('pages.partners') %} aria-current="page"{% endif %}>Партнёры</a>
+          <a href="{{ url_for('pages.news') }}"{% if request.path == url_for('pages.news') %} aria-current="page"{% endif %}>Новости</a>
+          <a class="nav__cta" href="{{ url_for('forms.join') }}"{% if request.path == url_for('forms.join') %} aria-current="page"{% endif %}>Записаться</a>
+        </nav>
+
+        <div class="header__actions">
+          <button id="themeToggle" class="icon-btn" type="button" aria-pressed="false" title="Светлая/тёмная тема">
+            {{ icon('theme') }}
+            <span class="visually-hidden">Переключить тему</span>
+          </button>
+          <button id="readingToggle" class="icon-btn reading-toggle" type="button" aria-pressed="false" aria-controls="readingSettings"
+                  title="Версия для слабовидящих" hidden>
+            {{ icon('eye') }}
+            <span class="visually-hidden">Версия для слабовидящих</span>
+          </button>
+          <a class="btn btn--primary btn--shimmer header__cta" href="{{ url_for('forms.join') }}">Записаться</a>
+          <button class="icon-btn burger" type="button" aria-expanded="false" aria-controls="primaryNav">
+            <span class="burger__glyph" aria-hidden="true">{{ icon('menu') }}</span>
+            <span class="visually-hidden">Меню</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="container reading-settings" id="readingSettings" role="group" aria-label="Настройки версии для слабовидящих" hidden>
+        <label for="readingSize">Размер текста</label>
+        <select class="select" id="readingSize">
+          <option value="100">100%</option>
+          <option value="150" selected>150%</option>
+          <option value="200">200%</option>
+        </select>
+        <label for="readingContrast">Цветовая схема</label>
+        <select class="select" id="readingContrast">
+          <option value="light">Светлая</option>
+          <option value="dark">Тёмная</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if request.endpoint not in ('forms.join', 'forms.consent') and request.blueprint not in ('admin', 'admin_content') %}
+  <!-- ============ ПРЕДФУТЕРНЫЙ CTA ============ -->
+  <section class="pre-footer reveal" aria-labelledby="prefooter-title">
+    <div class="container">
+      <div class="pre-footer__box">
+        <div class="pre-footer__copy">
+          <p class="overline">Вступай в стаю</p>
+          <h2 id="prefooter-title">Готов выйти на <span class="grad-text">пробную тренировку?</span></h2>
+          <p>Бесплатное знакомство с секциями ЮУТУ — без строгого отбора, достаточно спортивной формы и желания двигаться.</p>
+        </div>
+        <div class="pre-footer__actions">
+          <a class="btn btn--primary btn--shimmer" href="{{ url_for('forms.join') }}">Записаться на пробное <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn--secondary" href="{{ url_for('pages.schedule') }}">Смотреть расписание</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- ============ ФУТЕР ============ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__cols">
+        <div>
+          <div class="footer__brand">
+            <img src="{{ url_for('static', filename='assets/Логотип_Хаски_ВК.jpg') }}" alt="" width="44" height="44" loading="lazy" decoding="async">
+            <div>
+              <h3>ССК «Хаски»</h3>
+              <span class="logo__sub">ЮУТУ · Челябинск · с 2012 года</span>
+            </div>
+          </div>
+          <p class="footer__desc">Студенческий спортивный клуб Южно-Уральского технологического университета. Делаем студенческий спорт Южного Урала громче.</p>
+          <p class="footer__addr">{{ icon('pin', 'svg-icon svg-inline') }} Комсомольский проспект, 113а, Челябинск</p>
+        </div>
+
+        <div>
+          <h3>Разделы</h3>
+          <ul class="footer__links">
+            <li><a href="{{ url_for('pages.about') }}">О клубе</a></li>
+            <li><a href="{{ url_for('pages.partners') }}">Партнёры</a></li>
+            <li><a href="{{ url_for('pages.sport') }}">Спорт</a></li>
+            <li><a href="{{ url_for('pages.schedule') }}">Календарь и расписание</a></li>
+            <li><a href="{{ url_for('pages.results') }}">Результаты</a></li>
+            <li><a href="{{ url_for('pages.album') }}">Альбом</a></li>
+            <li><a href="{{ url_for('pages.news') }}">Новости и медиа</a></li>
+            <li><a href="{{ url_for('forms.join') }}">Как записаться</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3>Контакты и управление</h3>
+          <ul class="footer__links">
+            <li><a href="https://vk.ru/ssc_husky_official" target="_blank" rel="noopener">Сообщество ВКонтакте</a></li>
+            <li><a href="https://vk.ru/asb.tankograd" target="_blank" rel="noopener">Трансляции матчей</a></li>
+            <li><a href="{{ url_for('forms.join') }}">Форма записи</a></li>
+            <li><a href="{{ url_for('forms.consent') }}">Согласие на обработку персональных данных</a></li>
+            <li>
+              <a class="footer__admin-link" href="{{ url_for('admin.dashboard') }}">
+                {{ icon('lock', 'svg-icon svg-inline') }} Управление расписанием
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__bottom">
+        <span>© ССК «Хаски» · ОУ ВО «ЮУТУ»</span>
+        <span>Не жди момента. Действуй!</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='vendor/motion.min.js', v=20) }}" defer></script>
+  <script src="{{ url_for('static', filename='vendor/anime.umd.min.js', v=20) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/app.js', v=21) }}" defer></script>
+  <script src="{{ url_for('static', filename='js/fx.js', v=21) }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

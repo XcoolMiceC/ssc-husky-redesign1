@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}О клубе — {{ config.TITLE_SUFFIX }}{% endblock %}
+
+{% block content %}
+<section class="section page-hero reveal" aria-labelledby="about-title">
+  <div class="container">
+    <div class="section__head">
+      <div class="page-hero__meta">
+        <p class="overline" style="margin:0">Раздел · О клубе</p>
+        <span class="badge badge--uni">с 2012 года</span>
+      </div>
+      <h1 id="about-title">ССК «Хаски» — не просто команда, а <span class="grad-text">семья</span></h1>
+      <p class="section__lead">С 2012 года студенческий спортивный клуб работает как самостоятельное структурное подразделение Южно-Уральского технологического университета.</p>
+    </div>
+
+    <blockquote class="sp-quote">
+      «Хаски — это не просто команда, а настоящая семья. Здесь каждый подставит плечо на пути к победе!»
+      <footer>— цитата сообщества ССК «Хаски», ВКонтакте</footer>
+    </blockquote>
+
+    <figure class="about-cover">
+      <img src="{{ url_for('static', filename='assets/Баннер_обложка_ВК.jpg') }}" width="1280" height="511" fetchpriority="high" decoding="async" alt="Обложка сообщества ССК «Хаски»: спортивные мячи и слоган «Не жди момента. Действуй!»">
+    </figure>
+  </div>
+</section>
+
+<section class="section reveal" aria-labelledby="prior-title" style="padding-top: 0">
+  <div class="container">
+    <div class="section__head">
+      <p class="overline">Ценности и миссия</p>
+      <h2 id="prior-title">Приоритеты клуба</h2>
+    </div>
+    <ol class="priorities-grid" style="list-style:none; padding:0; margin:0">
+      <li class="priority-card spotlight-card">
+        <span class="priority-card__num">01</span>
+        <p>Формирование ценностного отношения к здоровью и ЗОЖ</p>
+      </li>
+      <li class="priority-card spotlight-card">
+        <span class="priority-card__num">02</span>
+        <p>Установка на систематические занятия физкультурой и спортом</p>
+      </li>
+      <li class="priority-card spotlight-card">
+        <span class="priority-card__num">03</span>
+        <p>Организация физкультурно-спортивных мероприятий в вузе</p>
+      </li>
+      <li class="priority-card spotlight-card">
+        <span class="priority-card__num">04</span>
+        <p>Участие студентов в соревнованиях городского и регионального уровня</p>
+      </li>
+      <li class="priority-card spotlight-card">
+        <span class="priority-card__num">05</span>
+        <p>Профилактика асоциального поведения через спорт и командную поддержку</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="section reveal" aria-labelledby="people-title" style="padding-top: 0">
+  <div class="container">
+    <div class="section__head section__head--split">
+      <div>
+        <p class="overline">Люди клуба</p>
+        <h2 id="people-title" style="margin-bottom:0">Руководство клуба</h2>
+      </div>
+      <span class="badge badge--uni">участник номинации «Спортивное сообщество года»</span>
+    </div>
+
+    <div class="leaders-grid" id="leadersGrid">
+      {% for leader in leaders %}
+      <article class="card leader-card" data-leader-slug="{{ leader.slug }}">
+        <div class="leader-card__media">
+          {% if leader.photo_url %}
+          <img class="leader-card__photo" src="{{ leader.photo_url }}" alt="Фотография: {{ leader.name }}" width="280" height="320" loading="lazy" decoding="async">
+          {% else %}
+          <div class="leader-card__placeholder" aria-hidden="true">
+            {{ icon('user', 'svg-icon leader-card__placeholder-icon') }}
+            <span class="leader-card__initials">{{ leader.initials }}</span>
+          </div>
+          {% endif %}
+        </div>
+        <div class="leader-card__info">
+          <span class="badge">Руководство ССК «Хаски»</span>
+          <h3>{{ leader.name }}</h3>
+          <p>{{ leader.role }}</p>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="about-partners-bar">
+      <div>
+        <p class="overline" style="margin-bottom:6px">Спортивная среда</p>
+        <strong>Партнёры и среда клуба</strong>
+        <p class="section__lead" style="margin: var(--sp-4) 0 0">{{ partners | map(attribute='name') | join(', ') }}.</p>
+      </div>
+      <a class="btn btn--secondary" href="{{ url_for('pages.partners') }}">Раздел «Партнёры» <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" aria-labelledby="medal-title" style="padding-top: 0">
+  <div class="container">
+    <div class="section__head section__head--split">
+      <div>
+        <p class="overline">Пьедестал</p>
+        <h2 id="medal-title" style="margin-bottom:0">Наши медали</h2>
+      </div>
+      <a class="btn btn--secondary" href="{{ url_for('pages.results') }}">Все результаты <span class="arrow" aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-labelledby="medal-title">
+      <table class="table">
+        <caption>Медальные результаты клуба</caption>
+        <thead><tr><th scope="col">Место</th><th scope="col">Группа</th><th scope="col">Турнир</th></tr></thead>
+        <tbody>
+          {% for m in medals %}
+          <tr>
+            <td class="pos"><span class="pos-pill pos-pill--{{ m.place }}">{{ m.place }}</span></td>
+            <td><strong>{{ m.group_name }}</strong></td>
+            <td>{{ m.competition }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="3">Медальные результаты пока не добавлены.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <p style="margin-top: var(--sp-24)">
+      <a class="btn btn--primary btn--shimmer" href="{{ url_for('forms.join') }}">Хочу в «Хаски» — записаться <span class="arrow" aria-hidden="true">→</span></a>
+    </p>
+  </div>
+</section>
+{% endblock %}
